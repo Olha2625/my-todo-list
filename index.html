@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Мій ToDo Список</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #f8fafc;
+            --text: #1e293b;
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg);
+            display: flex;
+            justify-content: center;
+            padding: 50px 20px;
+        }
+
+        .container {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 400px;
+        }
+
+        h2 { text-align: center; color: var(--text); }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input[type="text"] {
+            flex-grow: 1;
+            padding: 10px;
+            border: 2px solid #e2e8f0;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        input[type="text"]:focus { border-color: var(--primary); }
+
+        button#add-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        ul { list-style: none; padding: 0; }
+
+        li {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #f1f5f9;
+        }
+
+        .todo-text { cursor: pointer; flex-grow: 1; }
+        .completed { text-decoration: line-through; color: #94a3b8; }
+
+        .delete-btn {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 5px 10px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.8rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>Мій Список Справ</h2>
+    <div class="input-group">
+        <input type="text" id="todo-input" placeholder="Що потрібно зробити?">
+        <button id="add-btn">Додати</button>
+    </div>
+    <ul id="todo-list"></ul>
+</div>
+
+<script>
+    const input = document.getElementById('todo-input');
+    const addBtn = document.getElementById('add-btn');
+    const list = document.getElementById('todo-list');
+
+    // 1. Завантаження завдань з localStorage при старті
+    let todos = JSON.parse(localStorage.getItem('myTodos')) || [];
+
+    function renderTodos() {
+        list.innerHTML = '';
+        todos.forEach((todo, index) => {
+            const li = document.createElement('li');
+            li.innerHTML = `
+                <span class="todo-text ${todo.completed ? 'completed' : ''}" onclick="toggleTodo(${index})">
+                    ${todo.text}
+                </span>
+                <button class="delete-btn" onclick="deleteTodo(${index})">Видалити</button>
+            `;
+            list.appendChild(li);
+        });
+        saveToStorage();
+    }
+
+    // 2. Додавання завдання
+    function addTodo() {
+        const text = input.value.trim();
+        if (text) {
+            todos.push({ text, completed: false });
+            input.value = '';
+            renderTodos();
+        }
+    }
+
+    // 3. Відмітка про виконання
+    window.toggleTodo = (index) => {
+        todos[index].completed = !todos[index].completed;
+        renderTodos();
+    };
+
+    // 4. Видалення
+    window.deleteTodo = (index) => {
+        todos.splice(index, 1);
+        renderTodos();
+    };
+
+    function saveToStorage() {
+        localStorage.setItem('myTodos', JSON.stringify(todos));
+    }
+
+    addBtn.addEventListener('click', addTodo);
+    input.addEventListener('keypress', (e) => { if(e.key === 'Enter') addTodo(); });
+
+    // Початковий рендер
+    renderTodos();
+</script>
+
+</body>
+</html>
